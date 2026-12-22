@@ -68,5 +68,5 @@ jobs:
           bin/kafka-client-metrics.sh --bootstrap-server localhost:9092 --list
       - name: Check kip_714 metrics arrived
         run: |
-          curl -s localhost:8889/metrics | grep kip_714 | head -20
+          curl -s localhost:8889/metrics | head -n 40; ls kafka_2.13-4.0.0/libs/ | grep -i proto
           curl -s localhost:8889/metrics | grep -q kip_714 && echo "KIP-714 METRICS OK" || (echo "NO METRICS"; tail -n 50 broker.log otel.log; exit 1)
