@@ -55,8 +55,8 @@ jobs:
           EOF
           bin/kafka-storage.sh format -t $(bin/kafka-storage.sh random-uuid) -c config/server-verify.properties --ignore-formatted
           OTEL_EXPORTER_OTLP_ENDPOINT=localhost:4317 nohup bin/kafka-server-start.sh config/server-verify.properties > ../broker.log 2>&1 &
-          for i in $(seq 1 30); do grep -q "Kafka Server started" ../broker.log && break; sleep 2; done
-          grep "Kafka Server started" ../broker.log
+          for i in $(seq 1 60); do grep -q "Kafka Server started" ../broker.log && break; sleep 2; done
+          grep "Kafka Server started" ../broker.log || (tail -100 ../broker.log; exit 1)
       - name: Subscription, produce, consume
         run: |
           cd kafka_2.13-4.0.0
