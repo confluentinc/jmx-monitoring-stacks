@@ -7,7 +7,10 @@ receivers:
     topic_match: ".*"
     initial_delay: 60s
     collection_interval: 10s
-
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
 exporters:
   debug:
     verbosity: detailed
@@ -17,9 +20,18 @@ exporters:
     metric_expiration: 180m
     enable_open_metrics: true
     add_metric_suffixes: true
-
+  prometheus/client:
+    endpoint: "0.0.0.0:8889"
+    namespace: kip_714
+    resource_to_telemetry_conversion:
+      enabled: true
+    metric_expiration: 180m
+    add_metric_suffixes: true
 service:
   pipelines:
     metrics:
       receivers: [kafkametrics]
       exporters: [debug, prometheus]
+    metrics/client:
+      receivers: [otlp]
+      exporters: [debug, prometheus/client]
