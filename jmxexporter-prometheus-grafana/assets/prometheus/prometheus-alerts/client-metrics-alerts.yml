@@ -1,0 +1,21 @@
+groups:
+- name: kafka-client-metrics
+  rules:
+  # Client fetch-position lag (KIP-714), not committed-offset lag.
+  # Threshold is a starting point; tune per consumer group.
+  - alert: KafkaClientConsumerLagHigh
+    expr: max by (client_id) (kip_714_org_apache_kafka_consumer_fetch_manager_records_lag_max) > 10000
+    for: 10m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Consumer {{ $labels.client_id }} lagging (KIP-714)"
+      description: "records-lag-max for {{ $labels.client_id }} has been above 10000 for 10m (current {{ $value }})."
+  - alert: KafkaClientMetricsMissing
+    expr: absent_over_time(kip_714_org_apache_kafka_consumer_fetch_manager_records_lag_max[15m])
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "No KIP-714 client metrics arriving"
+      description: "No consumer client metrics for 15m. Check the broker telemetry reporter, subscriptions (kafka-client-metrics --list) and the OTel collector OTLP receiver on :4317."
