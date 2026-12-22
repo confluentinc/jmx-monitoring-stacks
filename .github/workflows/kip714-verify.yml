@@ -64,8 +64,9 @@ jobs:
           BOOTSTRAP=localhost:9092 INTERVAL_MS=5000 bash ../dev-toolkit/client-metrics-subscriptions.sh || bin/kafka-client-metrics.sh --bootstrap-server localhost:9092 --alter --name all --metrics "*" --interval 5000
           seq 1 100 | bin/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic verify
           timeout 30 bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic verify --from-beginning --group verify-group --max-messages 100 || true
-          sleep 20
+          sleep 45
+          bin/kafka-client-metrics.sh --bootstrap-server localhost:9092 --list
       - name: Check kip_714 metrics arrived
         run: |
           curl -s localhost:8889/metrics | grep kip_714 | head -20
-          curl -s localhost:8889/metrics | grep -q kip_714 && echo "KIP-714 METRICS OK" || (echo "NO METRICS"; tail -50 broker.log otel.log; exit 1)
+          curl -s localhost:8889/metrics | grep -q kip_714 && echo "KIP-714 METRICS OK" || (echo "NO METRICS"; tail -n 50 broker.log otel.log; exit 1)
